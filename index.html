@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tính điện mặt trời</title>
-<meta name="description" content="Nhập tiền điện hằng tháng, xem nên lắp bao nhiêu tấm pin, tiết kiệm bao nhiêu và bao lâu hoàn vốn.">
+<title>Dự toán điện mặt trời Domi Solar</title>
+<meta name="claude:search" content="Công cụ dự toán điện mặt trời áp mái của Domi Solar, gồm ba tab: dự toán theo tiền điện, hiệu quả dự án với dòng tiền 25 năm, và thiết kế chi tiết theo mái thật với sơ đồ xếp tấm, inverter, string, dây dẫn và bảng khối lượng. Còn gọi là máy tính điện mặt trời, solar calculator.">
+<meta name="description" content="Nhập tiền điện hằng tháng, xem nên lắp bao nhiêu kWp, vốn bao nhiêu, bao lâu hoàn vốn, và thiết kế sơ bộ theo mái thật.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tính điện">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1e22" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Domi Solar">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -18,105 +18,170 @@
 </head>
 <body>
 <header>
-  <h1>Tính điện mặt trời</h1>
+  <a class="logo" href="https://www.domisolar.com/" target="_blank" rel="noopener"><img src="icons/logo.webp" alt="Domi Solar" width="88" height="44"></a>
+  <h1>Dự toán điện mặt trời</h1>
   <div>
-    <button id="open" class="ic" aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Cài đặt</span></button>
-    <button id="share" class="btn">Chia sẻ</button>
+    <button id="open" class="ghost" type="button">Cài đặt</button>
+    <button id="share" class="btn" type="button">Chia sẻ</button>
   </div>
 </header>
+<nav role="tablist" aria-label="Các phần của dự toán">
+  <button role="tab" id="t1" aria-controls="p1">Dự toán</button>
+  <button role="tab" id="t2" aria-controls="p2">Hiệu quả dự án</button>
+  <button role="tab" id="t3" aria-controls="p3">Thiết kế chi tiết</button>
+</nav>
 <p id="guest" hidden>Đang xem kết quả được chia sẻ. <button type="button" id="mine" class="link">Tính của tôi</button></p>
-<main>
+
+<main id="p1" role="tabpanel" aria-labelledby="t1" class="split">
   <form id="f" autocomplete="off">
     <fieldset class="seg">
-      <legend>Bạn dùng điện cho</legend>
+      <legend>Loại hình sử dụng điện</legend>
       <label><input type="radio" name="type" value="home"><span>Nhà ở</span></label>
       <label><input type="radio" name="type" value="biz"><span>Kinh doanh</span></label>
       <label><input type="radio" name="type" value="prod"><span>Sản xuất</span></label>
     </fieldset>
-
     <div class="field">
-      <label for="amount" id="amountL">Tiền điện mỗi tháng, gồm thuế</label>
-      <div class="inp big"><input id="amount" name="amount" inputmode="numeric" data-k="int"><span id="amountU">đồng</span></div>
-      <div class="row"><small id="amountH"></small><button type="button" id="swap" class="link"></button></div>
+      <div class="row"><label for="amount" id="amountL"></label><button type="button" id="swap" class="link"></button></div>
+      <div class="inp big"><input id="amount" name="amount" inputmode="numeric" data-k="int"><span id="amountU"></span></div>
+      <small id="amountH"></small>
     </div>
-
     <div class="field">
       <label for="region">Nơi lắp</label>
       <div class="inp"><select id="region" name="region"></select></div>
       <small id="regionH"></small>
     </div>
-
     <div class="field">
-      <label for="day">Điện dùng từ 6h đến 18h <output id="dayV"></output></label>
+      <label for="day">Điện dùng ban ngày, 6h đến 18h <output id="dayV"></output></label>
       <input type="range" id="day" name="day" min="10" max="90" step="5">
       <small id="dayH"></small>
     </div>
-
-    <div class="two">
-      <div class="field">
-        <label for="roof">Diện tích mái</label>
-        <div class="inp"><input id="roof" name="roof" inputmode="numeric" data-k="int" placeholder="Chưa đo"><span>m²</span></div>
-      </div>
+    <fieldset class="seg two" id="phaseBox">
+      <legend>Nguồn điện nhà</legend>
+      <label><input type="radio" name="phase" value="1"><span>1 pha</span></label>
+      <label><input type="radio" name="phase" value="3"><span>3 pha</span></label>
+    </fieldset>
+    <fieldset class="seg two">
+      <legend>Cách chọn công suất</legend>
+      <label><input type="radio" name="goal" value="cover"><span>Phủ hóa đơn</span></label>
+      <label><input type="radio" name="goal" value="fast"><span>Nhanh hoàn vốn</span></label>
+      <small id="goalH"></small>
+    </fieldset>
+    <div class="pair">
       <div class="field">
         <label for="batt">Pin lưu trữ</label>
         <div class="inp"><input id="batt" name="batt" inputmode="decimal" data-k="dec" placeholder="Không lắp"><span>kWh</span></div>
       </div>
+      <div class="field">
+        <label for="roof">Diện tích mái trống</label>
+        <div class="inp"><input id="roof" name="roof" inputmode="numeric" data-k="int" placeholder="Chưa đo"><span>m²</span></div>
+      </div>
     </div>
+    <label class="check"><input type="checkbox" name="sell" id="sell"> Có hợp đồng bán điện dư cho điện lực</label>
   </form>
 
-  <section id="out" aria-live="polite" aria-label="Kết quả">
+  <section id="out" class="panel" aria-live="polite" aria-label="Kết quả dự toán">
     <p id="msg" hidden></p>
     <div id="res">
       <div class="hero">
         <div><span id="heroL"></span><strong id="kwp"></strong></div>
         <div class="step">
-          <button type="button" id="minus" aria-label="Bớt một tấm">−</button>
-          <b id="panels"></b>
-          <button type="button" id="plus" aria-label="Thêm một tấm">+</button>
+          <button type="button" id="minus" aria-label="Bớt một tấm">−</button><b id="panels"></b><button type="button" id="plus" aria-label="Thêm một tấm">+</button>
         </div>
         <button type="button" id="back" class="link" hidden></button>
       </div>
-      <p id="warn" class="note" hidden></p>
-      <dl class="tiles">
-        <div><dt>Tiết kiệm mỗi tháng</dt><dd id="tSave"></dd></div>
-        <div><dt>Hoàn vốn</dt><dd id="tPay"></dd></div>
-        <div><dt>Vốn lắp đặt</dt><dd id="tCost"></dd></div>
-        <div><dt>Hóa đơn còn lại</dt><dd id="tBill"></dd><dd class="sub" id="tBillS"></dd></div>
-      </dl>
-      <h2>Lời, lỗ cộng dồn trong 20 năm</h2>
-      <div id="chart"></div>
-      <details id="tbl"><summary>Xem bảng từng năm</summary><table><thead><tr><th>Năm</th><th>Lời, lỗ cộng dồn</th></tr></thead><tbody></tbody></table></details>
-      <h2>Chi tiết hệ thống</h2>
-      <dl class="lines" id="lines"></dl>
+      <dl class="tiles" id="tiles"></dl>
+      <p id="roofN" class="note" hidden></p>
+      <p id="phaseN" class="note" hidden></p>
+      <h2>Hóa đơn từng tháng</h2>
+      <div id="bills" class="chart"></div>
+      <p class="fine" id="fullN"></p>
+      <button type="button" class="btn wide" data-go="2">Xem hiệu quả dự án</button>
     </div>
-    <details class="src">
-      <summary>Số liệu lấy từ đâu</summary>
-      <p id="srcOwn" hidden>Bạn đã sửa một số thông số trong Cài đặt, nên kết quả dùng số của bạn.</p>
-      <ul>
-        <li>Giá điện: Quyết định 2892/QĐ-BCT, áp dụng từ 01/11/2026. Kinh doanh và sản xuất tính theo giá hạ áp.</li>
-        <li>Thuế GTGT: 8% đến hết 31/12/2026, sau đó tính 10%.</li>
-        <li>Sản lượng: hệ số PVout 2026 của EVN ở nơi có ghi EVN. Nơi ghi ước tính cần đối chiếu lại.</li>
-        <li>Giá lắp, giá pin và giá bán điện dư là số tham khảo. Hãy sửa trong Cài đặt theo báo giá thật.</li>
-        <li id="srcA"></li>
-        <li id="srcB"></li>
-      </ul>
-      <p>Kết quả để ước lượng, không thay cho khảo sát và báo giá.</p>
-    </details>
   </section>
 </main>
+
+<main id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <p class="empty" hidden>Nhập tiền điện ở tab Dự toán trước.</p>
+  <div class="has">
+    <div class="head"><h2 id="fT"></h2><p id="fS"></p></div>
+    <dl class="tiles wide4" id="fTiles"></dl>
+    <h3>Dòng tiền cộng dồn trong 25 năm</h3>
+    <div id="cash" class="chart"></div>
+    <div class="cols">
+      <section><h3>Điện làm ra và phần tự dùng từng tháng</h3><div id="gen" class="chart"></div></section>
+      <section><h3>Nếu tình hình khác đi</h3><div class="scroll"><table id="scen"></table></div>
+        <p class="fine">Thận trọng: vốn cao hơn 10%, tiết kiệm thấp hơn 10%. Thuận lợi: vốn như dự toán, giá điện tăng 4% mỗi năm.</p></section>
+    </div>
+    <h3>Bảng dòng tiền từng năm</h3>
+    <div class="scroll"><table id="flow"></table></div>
+    <button type="button" class="link" id="more"></button>
+    <button type="button" class="btn wide" data-go="3">Thiết kế theo mái thật</button>
+  </div>
+</main>
+
+<main id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+  <p class="empty" hidden>Nhập tiền điện ở tab Dự toán trước.</p>
+  <div class="has split">
+    <form id="d" autocomplete="off">
+      <p class="carry" id="carry"></p>
+      <fieldset class="face"><legend>Mặt mái 1</legend><div class="tri" data-face="0"></div></fieldset>
+      <fieldset class="face"><legend>Mặt mái 2, nếu có</legend><div class="tri" data-face="1"></div></fieldset>
+      <div class="pair">
+        <div class="field"><label for="rt">Loại mái</label><div class="inp"><select id="rt" name="rt"></select></div></div>
+        <div class="field"><label for="edge">Chừa mép mái</label><div class="inp"><input id="edge" name="edge" inputmode="decimal"><span>m</span></div></div>
+        <div class="field"><label for="block">Vật cản, giếng trời</label><div class="inp"><input id="block" name="block" inputmode="decimal" placeholder="Không có"><span>m²</span></div></div>
+        <div class="field"><label for="route">Cách đi dây AC</label><div class="inp"><select id="route" name="route"><option value="B2">Ống trên tường</option><option value="C">Giá đỡ thoáng</option></select></div></div>
+        <div class="field"><label for="dc">Từ mái tới inverter</label><div class="inp"><input id="dc" name="dc" inputmode="decimal"><span>m</span></div></div>
+        <div class="field"><label for="ac">Từ inverter tới tủ điện</label><div class="inp"><input id="ac" name="ac" inputmode="decimal"><span>m</span></div></div>
+      </div>
+      <small>Chiều ngang đo theo xà gồ. Chiều dốc đo từ nóc xuống máng. Khoảng cách đo theo đường dây đi thật.</small>
+    </form>
+    <section aria-live="polite" aria-label="Kết quả thiết kế">
+      <div class="panel">
+        <div class="hero"><div><span id="dL"></span><strong id="dK"></strong></div><p id="dN"></p></div>
+        <div id="roofs"></div>
+        <dl class="tiles" id="dTiles"></dl>
+        <p class="note" id="dW" hidden></p>
+      </div>
+      <button type="button" class="btn wide" id="apply" hidden></button>
+      <div id="spec">
+        <h3>Sơ đồ đấu nối</h3><div id="wire"></div>
+        <h3>Kiểm tra kỹ thuật</h3><dl class="lines" id="chk"></dl>
+        <h3>Bảng khối lượng sơ bộ</h3><div class="scroll"><table id="boq"></table></div>
+        <p class="fine">Dây đã cộng 10% hao hụt. Kiểm hộp inverter đã kèm CT, smart meter, data logger hay chưa trước khi mua thêm. Kỹ sư điện phải tính lại dây, aptomat và kết cấu mái trước khi thi công.</p>
+        <div class="acts"><button type="button" class="btn" id="copyBoq">Chép bảng khối lượng</button><a class="ghost" id="mind" target="_blank" rel="noopener">Mở thành sơ đồ tư duy</a></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <details>
+    <summary>Số liệu và cách tính</summary>
+    <p id="srcOwn" hidden>Bạn đã sửa một số thông số trong Cài đặt, nên kết quả dùng số của bạn.</p>
+    <ul>
+      <li>Giá điện: Quyết định 2892/QĐ-BCT, áp dụng từ 01/11/2026. Kinh doanh và sản xuất tính theo giá hạ áp.</li>
+      <li>Thuế GTGT tiền điện: 8% đến hết 31/12/2026, sau đó tính 10%.</li>
+      <li>Sản lượng: hệ số PVout 2026 từng tỉnh, từng tháng, theo công văn 364/EVN-KDMBĐ ngày 20/01/2026.</li>
+      <li>Tiết kiệm chỉ tính phần điện mặt trời dùng được tại chỗ. Điện dư chỉ ra tiền khi có hợp đồng bán, tối đa 50% sản lượng.</li>
+      <li>Vốn trọn gói, giá pin và giá bán điện dư là mức tham khảo trên thị trường tháng 12/2026, chưa phải báo giá.</li>
+      <li id="srcA"></li>
+      <li>Tấm pin và inverter ở tab Thiết kế lấy theo datasheet JA Solar, Solis. Dây dẫn theo bảng dòng của IEC 60364-5-52, sụt áp AC tối đa 2%, DC tối đa 1%.</li>
+    </ul>
+  </details>
+  <p>Kết quả để ước lượng, không thay cho khảo sát và báo giá. <b>Domi Solar</b>, 431 Tô Hiến Thành, Quận 10, TP.HCM. Hotline <a href="tel:0917636338">0917 636 338</a>, <a href="https://www.domisolar.com/" target="_blank" rel="noopener">domisolar.com</a></p>
+</footer>
+
 <dialog id="set" aria-labelledby="setT">
   <form id="g" method="dialog" autocomplete="off">
     <div class="top"><h2 id="setT">Cài đặt</h2><button class="btn">Xong</button></div>
     <div class="body">
-      <p class="sub">Lưu trên máy này. Ô bỏ trống sẽ về số ban đầu.</p>
+      <p class="fine">Lưu trên máy này. Ô bỏ trống sẽ về số ban đầu.</p>
       <div id="groups"></div>
-      <label class="check"><input type="checkbox" id="sell" data-c="sell"> Có hợp đồng bán điện dư</label>
-      <div id="sellBox"></div>
       <button type="button" id="reset" class="link">Đưa tất cả về số ban đầu</button>
     </div>
   </form>
 </dialog>
-<a id="bar" href="#out"></a>
 <div id="toast" role="status" hidden></div>
 <script type="module" src="app.js"></script>
 </body>

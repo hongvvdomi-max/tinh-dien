@@ -1,7 +1,7 @@
 // Lưu sẵn mọi tệp để app chạy khi không có mạng. Sửa app hoặc đổi giá điện thì tăng số V.
-const V = 'tinhdien-v2';
+const V = 'tinhdien-v3';
 const FONTS = ['latin', 'vietnamese'].flatMap(s => ['400', '500', '600', '700'].map(w => `fonts/be-vietnam-pro-${s}-${w}-normal.woff2`));
-const FILES = ['./', 'app.css', 'app.js', 'calc.js', 'data.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts.css', ...FONTS];
+const FILES = ['./', 'app.css', 'app.js', 'calc.js', 'data.js', 'design.js', 'manifest.webmanifest', 'icons/logo.webp', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts.css', ...FONTS];
 self.addEventListener('install', e => e.waitUntil(caches.open(V)
   .then(c => Promise.all(FILES.map(f => fetch(f, {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(f); return c.put(f, r); }))))
   .then(() => self.skipWaiting())));
